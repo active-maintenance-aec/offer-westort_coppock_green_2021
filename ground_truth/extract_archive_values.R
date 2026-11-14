@@ -32,10 +32,26 @@ unlink(run_dir, recursive = TRUE)
 dir.create(run_dir, recursive = TRUE)
 file.copy(list.files(archive_dir, full.names = TRUE), run_dir)
 
-run_script <- function(script) {
+# The deposit's tibbles print three significant digits, and a mean of k/10000 on a
+# rounding boundary (0.9555) prints 0.955 or 0.956 depending on the platform's last
+# bits. pillar_sigfig prints the tibbles with more digits so the parse sees the
+# value, and round_printed() then rounds it to three significant digits with a
+# value within epsilon of a boundary treated as a tie that rounds away from zero.
+epsilon <- 1e-9
+
+round_printed <- function(token, sigfig = 3) {
+  x <- suppressWarnings(as.numeric(token))
+  digits <- sigfig - 1 - floor(log10(abs(x)))
+  rounded <- round(x + sign(x) * epsilon, digits)
+  places <- replace_na(pmax(digits, 0), 0)
+  printed <- map2_chr(replace_na(rounded, 0), places, \(value, d) sprintf(paste0("%.", d, "f"), value))
+  if_else(is.na(x) | x == round(x), token, printed)
+}
+
+run_script <- function(script, pillar_sigfig = 3) {
   command <- str_glue(
     "cd {shQuote(run_dir)} && exec Rscript -e ",
-    "{shQuote(str_glue('source(\"{script}\", print.eval = TRUE)'))} 2>&1"
+    "{shQuote(str_glue('options(pillar.sigfig = {pillar_sigfig}); source(\"{script}\", print.eval = TRUE)'))} 2>&1"
   )
   started <- Sys.time()
   output <- suppressWarnings(system(command, intern = TRUE, timeout = 1800))
@@ -45,8 +61,11 @@ run_script <- function(script) {
 
 # A printed tibble is a header line, a types line, then one line per row, each
 # beginning with its row number. Values are the numeric tokens after that number.
+# Header spacing widens with pillar_sigfig, so a header is matched as its words.
+header_pattern <- function(header) str_replace_all(header, "\\s+", "\\\\s+")
+
 parse_tibble <- function(lines, after, columns) {
-  start <- which(str_detect(lines, fixed(after)))[1]
+  start <- which(str_detect(lines, header_pattern(after)))[1]
   stopifnot(!is.na(start))
   body <- lines[(start + 2):(start + 2 + 40)]
   # The body ends at the first line that is not a numbered row, so the window is
@@ -57,7 +76,7 @@ parse_tibble <- function(lines, after, columns) {
   rows <- map(body, function(ln) {
     tokens <- str_extract_all(str_remove(ln, "^\\s*[0-9]+\\s"), "-?[0-9]+\\.?[0-9]*|NA")[[1]]
     if (length(tokens) < length(columns)) return(NULL)
-    set_names(as.list(head(tokens, length(columns))), columns)
+    set_names(as.list(round_printed(head(tokens, length(columns)))), columns)
   })
   rows |> compact() |> map(as_tibble) |> list_rbind()
 }
@@ -70,7 +89,7 @@ archive_values <- list()
 # facet_grid(facets =) argument in the figure code below the tables. Everything
 # above that point has already printed, which is why the tables survive the
 # failure.
-sim_log <- run_script("simulations_iterated.R")
+sim_log <- run_script("simulations_iterated.R", pillar_sigfig = 8)
 
 table_heads <- list(
   table_1 = list(after = "algorithm  case correct rmse_best rmse_te cov_best cov_te",
@@ -86,7 +105,7 @@ table_heads <- list(
 # Table D.3's printed head repeats Table 1's column names, so it is taken as the
 # second occurrence rather than the first; its "case" column holds the best arm's
 # success rate in hundredths.
-d3_starts <- which(str_detect(sim_log, fixed(table_heads$table_1$after)))
+d3_starts <- which(str_detect(sim_log, header_pattern(table_heads$table_1$after)))
 stopifnot(length(d3_starts) == 2)
 
 # Table 1's printed head is three Thompson sampling rows then three static ones;

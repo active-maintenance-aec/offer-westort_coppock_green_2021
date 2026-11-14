@@ -45,8 +45,14 @@ epsilon <- 1e-9
 # published digit, which is the tolerance below.
 unseeded_tolerance <- 3
 
+# A value within epsilon of a half-unit boundary is a tie, and a tie rounds away
+# from zero. The last bits of a mean of k/10000 differ between platforms
+# (table_1_cell_009 is 0.9554999999999998 on the Mac and 0.9555 on Linux), so
+# sprintf() on the raw value rounds the same cell to 0.955 on one and 0.956 on the
+# other, and the note text built from it flips with it. Nudging by epsilon before
+# printing makes both platforms land on the same side.
 render <- function(x, digits) {
-  rendered <- sprintf(paste0("%.", digits, "f"), x)
+  rendered <- sprintf(paste0("%.", digits, "f"), x + sign(x) * epsilon)
   # A linear solve or a difference of two nearly equal numbers can return a
   # negative zero, which prints with a minus sign and fails string equality
   # against a published 0.
