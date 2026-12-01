@@ -15,3 +15,6 @@ report/maintained/
 **/*.quarto_ipynb
 
 .DS_Store
+
+# Rendering README.qmd writes the report here too; the tracked copy is report/.
+/offer-westort_coppock_green_2021_report.pdf
