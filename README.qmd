@@ -195,6 +195,7 @@ Running is not reproducing, and the two questions have different answers here. W
 3. **A share rounded twice.** The article reports picking the best minimum wage proposal "37% of the time in static experiments". The simulations give `r sprintf("%.2f", gt("s1_mw_correct_static", "value_rewrite"))` per cent, which is `r sprintf("%.0f", gt("s1_mw_correct_static", "value_rewrite"))` at whole-percentage precision; rounding to one decimal first and then again produces 37.
 4. **Pallmann et al. (2018) skips its ninth author and runs two words of its title together.** A sweep of all 49 printed references against Crossref drew three flags; two are Crossref matching an entirely different work and this one is real. The entry's ninth and tenth names are the article's tenth and eleventh authors, Lang'o Odondi having been dropped, and the title prints "Why UseThem" without the space.
 5. **Two page ranges printed as their first page.** A re-run of the sweep on 2026-10-29, which reads a range truncated to its first page, found Trippa et al. (2012) printed as 3258 for 3258--63 and Villar, Bowden, and Wason (2015) as 199 for 199--215. They are errata entries 14 and 15, appended after the supporting information's entries.
+6. **A misspelled title.** The reference for Thompson (1933) prints "Two Aamples" for "Two Samples". It is errata entry 16.
 
 ## The supporting information
 

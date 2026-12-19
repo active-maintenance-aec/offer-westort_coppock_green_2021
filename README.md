@@ -211,11 +211,11 @@ article.
 # Errata
 
 Four sentences in the article state a number or a treatment label the
-data do not support, three reference-list entries are wrong in ways the
+data do not support, four reference-list entries are wrong in ways the
 deposit cannot speak to, and eight defects are in the supporting
 information’s proofs and worked examples. Every figure and table is
 correct as printed, and no conclusion in either document changes. All
-fifteen are set out in `errata.qmd`, which renders to
+sixteen are set out in `errata.qmd`, which renders to
 `offer-westort_coppock_green_2021_errata.pdf` with its corrected values
 computed at render time and writes `errata_entries.csv`, the spine this
 section counts and numbers from.
@@ -248,6 +248,8 @@ section counts and numbers from.
     Villar, Bowden, and Wason (2015) as 199 for 199–215. They are errata
     entries 14 and 15, appended after the supporting information’s
     entries.
+6.  **A misspelled title.** The reference for Thompson (1933) prints
+    “Two Aamples” for “Two Samples”. It is errata entry 16.
 
 ## The supporting information
 

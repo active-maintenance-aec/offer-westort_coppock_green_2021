@@ -509,6 +509,16 @@ entries <- tribble(
   "Statistical Science 30(2): [[199–215]].",
   paste("Crossref, doi 10.1214/14-STS504, gives the article's pages as 199 to 215."),
   "",
+  NA_character_,
+
+  # Entry 16 was added 2026-12-18, after the note was public, so it takes the next free number.
+  16, "bibliographic", "reading", "brief",
+  "Thompson (1933) misspells \"Samples\" in its title",
+  "p. 844",
+  "On the Likelihood that One Unknown Probability Exceeds Another in View of the Evidence of Two [[Aamples]].",
+  "On the Likelihood that One Unknown Probability Exceeds Another in View of the Evidence of Two [[Samples]].",
+  "Crossref, doi 10.2307/2332286, gives the title with \"Samples\".",
+  "",
   NA_character_
 ) |>
   mutate(across(c(title, published, corrected, note, claim_ids, corrected_values), as.character))
